@@ -8,6 +8,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<script>
+  // Pose le thème choisi AVANT le premier rendu : sans ça, un thème sombre
+  // mémorisé provoquerait un flash de page claire au chargement.
+  try {
+    var t = localStorage.getItem('azure-carte-theme');
+    if (t) document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -19,11 +27,11 @@
     </h1>
     <div class="legend">
       <div class="grad">
-        <span style="background:var(--gov)">Logique</span>
-        <span style="background:var(--res)">Ressources</span>
-        <span style="background:var(--fam)">Familles</span>
-        <span style="background:var(--geo)">Géographie</span>
-        <span style="background:var(--warm)">Physique</span>
+        <span style="background:oklch(var(--l-chip) var(--ch-gov) var(--h-gov))">Logique</span>
+        <span style="background:oklch(var(--l-chip) var(--ch-res) var(--h-res))">Ressources</span>
+        <span style="background:oklch(var(--l-chip) var(--ch-fam) var(--h-fam))">Familles</span>
+        <span style="background:oklch(var(--l-chip) var(--ch-geo) var(--h-geo))">Géographie</span>
+        <span style="background:oklch(var(--l-chip) var(--ch-warm) var(--h-warm))">Physique</span>
       </div>
     </div>
 
@@ -32,6 +40,7 @@
       <button type="button" class="mode-btn" id="quiz-toggle" aria-pressed="false">Mode révision</button>
       <span class="mode-state" id="quiz-state" hidden></span>
       <button type="button" class="mode-reset" id="quiz-reset" hidden>Tout remasquer</button>
+      <button type="button" class="theme-btn" id="theme-toggle" aria-pressed="false">Blueprint</button>
     </div>
   </header>
 

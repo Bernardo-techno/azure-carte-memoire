@@ -4,31 +4,37 @@
    ------------------------------------------------------------
    Sommaire
      1. Tokens (système de couleur OKLCH, typographie)
-     2. Base
-     3. En-tête & légende
-     4. Titres de blocs
-     5. Colonne vertébrale & niveaux
-     6. Familles de ressources
-     7. Tableau de résilience
-     8. Schéma d'emboîtement (interactif)
-     9. Mode révision
-    10. Note de fin & pied de page
-    11. Mouvement
-    12. Responsive
-    13. Impression
+     2. Thème blueprint sombre
+     3. Base
+     4. En-tête & légende
+     5. Titres de blocs
+     6. Colonne vertébrale & niveaux
+     7. Familles de ressources
+     8. Tableau de résilience
+     9. Schéma d'emboîtement (interactif)
+    10. Mode révision
+    11. Note de fin & pied de page
+    12. Mouvement
+    13. Responsive
+    14. Impression
    ============================================================ */
 
 
 /* ---------- 1. Tokens ---------- */
 /*
    L'échelle de couleur n'est pas une liste de valeurs choisies à l'œil :
-   c'est une rotation de teinte à clarté et chroma tenus. Seule la TEINTE
-   change d'un niveau à l'autre — c'est elle, et elle seule, qui porte le
-   message « ça se réchauffe en descendant vers le physique ».
+   c'est une rotation de teinte à chroma tenu. Seule la TEINTE change d'un
+   niveau à l'autre — c'est elle, et elle seule, qui porte le message
+   « ça se réchauffe en descendant vers le physique ».
 
-   Deux rôles de clarté seulement :
-     --l-solid  fonds pleins, pastilles, traits  (texte blanc dessus)
-     --l-ink    texte coloré sur fond clair      (contraste AA garanti)
+   Quatre rôles de clarté, et c'est tout :
+     --l-chip   surfaces portant du texte blanc (pastilles, badges, légende)
+     --l-solid  traits, bordures, aplats décoratifs
+     --l-ink    texte coloré sur le fond courant
+     (+ le fond translucide, dérivé de --l-solid)
+
+   Changer de thème ne touche QUE ces quatre nombres et les neutres.
+   Les huit teintes sont les mêmes de jour comme de nuit.
 
    L'écart de teinte entre le niveau 4 (235°, bleu) et le niveau 6 (70°,
    ocre) est volontairement le plus grand de la carte : c'est la rupture
@@ -36,10 +42,12 @@
    cet intervalle — leur rôle de pivot est inscrit dans la couleur même.
 */
 :root{
-  --l-solid:52%;   /* aplats  : blanc lisible dessus */
-  --l-ink:40%;     /* texte   : ≈ 6.5:1 sur papier clair */
+  /* — Rôles de clarté, thème papier — */
+  --l-chip:42%;    /* blanc lisible dessus : ≈ 5.4:1 */
+  --l-solid:52%;
+  --l-ink:40%;     /* ≈ 6.5:1 sur papier clair */
 
-  /* Teintes, du plus froid au plus chaud */
+  /* — Teintes, du plus froid au plus chaud — */
   --h-root:275; --ch-root:.12;   /* 1 · racine du tenant */
   --h-gov:265;  --ch-gov:.15;    /* 2 · groupes d'administration */
   --h-govb:252; --ch-govb:.16;   /* 3 · abonnements */
@@ -58,13 +66,13 @@
   --warm:oklch(var(--l-solid) var(--ch-warm) var(--h-warm));
   --deep:oklch(var(--l-solid) var(--ch-deep) var(--h-deep));
 
-  /* Variantes texte des teintes utilisées comme encre */
   --gov-ink:oklch(var(--l-ink) var(--ch-gov) var(--h-gov));
   --govb-ink:oklch(var(--l-ink) var(--ch-govb) var(--h-govb));
   --geo-ink:oklch(var(--l-ink) var(--ch-geo) var(--h-geo));
   --warm-ink:oklch(var(--l-ink) var(--ch-warm) var(--h-warm));
+  --gov-chip:oklch(var(--l-chip) var(--ch-gov) var(--h-gov));
 
-  /* Papier « blueprint » — neutres légèrement bleutés, dérivés d'une teinte unique */
+  /* — Neutres : papier « blueprint » clair — */
   --paper:oklch(96.5% .008 255);
   --paper-2:oklch(93.5% .012 255);
   --card:oklch(100% 0 0);
@@ -72,6 +80,24 @@
   --ink-soft:oklch(44% .03 260);
   --ink-faint:oklch(58% .025 260);
   --line:oklch(87% .015 255);
+  --grid:oklch(55% .06 258 / .06);
+  --shadow:0 1px 2px oklch(22% .03 260 / .05), 0 8px 26px oklch(38% .08 262 / .10);
+  --rect-fill:.05;      /* remplissage des portées du schéma */
+  --rect-fill-sel:.15;
+
+  /* — Palette du thème sombre, définie une seule fois — */
+  --d-l-chip:46%;
+  --d-l-solid:60%;
+  --d-l-ink:80%;
+  --d-paper:oklch(24% .05 258);
+  --d-paper-2:oklch(31% .055 258);
+  --d-card:oklch(28% .05 258);
+  --d-ink:oklch(95% .012 250);
+  --d-ink-soft:oklch(82% .025 250);
+  --d-ink-faint:oklch(67% .03 252);
+  --d-line:oklch(43% .06 255);
+  --d-grid:oklch(85% .09 240 / .10);
+  --d-shadow:0 1px 2px oklch(12% .04 258 / .45), 0 10px 30px oklch(12% .04 258 / .40);
 
   /* Typographie */
   --font-display:"Space Grotesk",sans-serif;
@@ -79,21 +105,47 @@
   --font-mono:"IBM Plex Mono",monospace;
 
   --radius:14px;
-  --shadow:0 1px 2px oklch(22% .03 260 / .05), 0 8px 26px oklch(38% .08 262 / .10);
 }
 
 /*
    Un porteur de teinte (fiche ou rectangle du schéma) ne déclare que deux
-   choses : sa teinte et son chroma. Les trois rôles en découlent.
+   choses : sa teinte et son chroma. Les quatre rôles en découlent.
 */
 .tier,.lvl{
+  --tint-chip:oklch(var(--l-chip) var(--ch) var(--h));
   --tint:oklch(var(--l-solid) var(--ch) var(--h));
   --tint-ink:oklch(var(--l-ink) var(--ch) var(--h));
-  --tint-bg:oklch(var(--l-solid) var(--ch) var(--h) / .1);
+  --tint-bg:oklch(var(--l-solid) var(--ch) var(--h) / .12);
 }
 
 
-/* ---------- 2. Base ---------- */
+/* ---------- 2. Thème blueprint sombre ---------- */
+/*
+   Un vrai plan d'architecte : traits clairs sur bleu de Prusse. La grille
+   du papier s'inverse — elle passe du creux au relief, comme un cyanotype.
+
+   Trois états : préférence système par défaut, et [data-theme] pour un
+   choix explicite qui doit gagner dans les deux sens.
+*/
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --l-chip:var(--d-l-chip); --l-solid:var(--d-l-solid); --l-ink:var(--d-l-ink);
+    --paper:var(--d-paper); --paper-2:var(--d-paper-2); --card:var(--d-card);
+    --ink:var(--d-ink); --ink-soft:var(--d-ink-soft); --ink-faint:var(--d-ink-faint);
+    --line:var(--d-line); --grid:var(--d-grid); --shadow:var(--d-shadow);
+    --rect-fill:.11; --rect-fill-sel:.24;
+  }
+}
+:root[data-theme="dark"]{
+  --l-chip:var(--d-l-chip); --l-solid:var(--d-l-solid); --l-ink:var(--d-l-ink);
+  --paper:var(--d-paper); --paper-2:var(--d-paper-2); --card:var(--d-card);
+  --ink:var(--d-ink); --ink-soft:var(--d-ink-soft); --ink-faint:var(--d-ink-faint);
+  --line:var(--d-line); --grid:var(--d-grid); --shadow:var(--d-shadow);
+  --rect-fill:.11; --rect-fill-sel:.24;
+}
+
+
+/* ---------- 3. Base ---------- */
 *{box-sizing:border-box}
 
 html{scroll-behavior:smooth}
@@ -102,8 +154,8 @@ body{
   margin:0;
   background:
     linear-gradient(var(--paper),var(--paper)),
-    repeating-linear-gradient(0deg, transparent 0 39px, oklch(55% .06 258 / .06) 39px 40px),
-    repeating-linear-gradient(90deg, transparent 0 39px, oklch(55% .06 258 / .06) 39px 40px);
+    repeating-linear-gradient(0deg, transparent 0 39px, var(--grid) 39px 40px),
+    repeating-linear-gradient(90deg, transparent 0 39px, var(--grid) 39px 40px);
   color:var(--ink);
   font-family:var(--font-text);
   line-height:1.5;
@@ -113,7 +165,7 @@ body{
 .wrap{max-width:940px;margin:0 auto;padding:48px 28px 80px}
 
 
-/* ---------- 3. En-tête & légende ---------- */
+/* ---------- 4. En-tête & légende ---------- */
 header{margin-bottom:44px}
 
 .eyebrow{
@@ -150,7 +202,7 @@ h1 .desc{
 }
 
 
-/* ---------- 4. Titres de blocs ---------- */
+/* ---------- 5. Titres de blocs ---------- */
 .block-title{
   font-family:var(--font-mono);font-size:12px;font-weight:600;
   letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);
@@ -159,7 +211,7 @@ h1 .desc{
 .block-title b{color:var(--ink);font-weight:600}
 
 
-/* ---------- 5. Colonne vertébrale & niveaux ---------- */
+/* ---------- 6. Colonne vertébrale & niveaux ---------- */
 .spine{position:relative;padding-left:60px}
 .spine::before{
   content:"";position:absolute;left:23px;top:12px;bottom:12px;width:2px;
@@ -176,8 +228,8 @@ h1 .desc{
   position:absolute;left:-60px;top:18px;width:48px;height:48px;border-radius:50%;
   display:flex;align-items:center;justify-content:center;
   font-family:var(--font-display);font-weight:700;font-size:17px;color:#fff;
-  box-shadow:0 4px 14px oklch(38% .08 262 / .25);z-index:2;
-  background:var(--tint);border:3px solid var(--paper);
+  box-shadow:0 4px 14px oklch(20% .06 260 / .28);z-index:2;
+  background:var(--tint-chip);border:3px solid var(--paper);
 }
 
 .card{
@@ -202,7 +254,7 @@ h1 .desc{
 }
 
 
-/* ---------- 6. Familles de ressources ---------- */
+/* ---------- 7. Familles de ressources ---------- */
 .families{
   display:grid;grid-template-columns:repeat(5,1fr);gap:10px;
   margin:6px 0 4px;
@@ -220,7 +272,7 @@ h1 .desc{
 }
 
 
-/* ---------- 7. Tableau de résilience ---------- */
+/* ---------- 8. Tableau de résilience ---------- */
 .map{
   background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
   padding:6px 4px;box-shadow:var(--shadow);overflow:hidden;
@@ -242,7 +294,7 @@ h1 .desc{
 }
 
 
-/* ---------- 8. Schéma d'emboîtement (interactif) ---------- */
+/* ---------- 9. Schéma d'emboîtement (interactif) ---------- */
 .scheme{
   margin:0 0 6px;
   background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
@@ -266,24 +318,26 @@ h1 .desc{
 /* Un niveau = un rectangle de portée cliquable */
 .lvl{cursor:pointer;transition:opacity .22s ease}
 .lvl rect{
-  fill:var(--tint);fill-opacity:.05;stroke:var(--tint);stroke-width:1.5;
+  fill:var(--tint);fill-opacity:var(--rect-fill);stroke:var(--tint);stroke-width:1.5;
   transition:fill-opacity .22s ease,stroke-width .22s ease;
 }
-.lvl .badge{fill:var(--tint)}
+.lvl .badge{fill:var(--tint-chip)}
 .lvl .num{fill:#fff;font-family:var(--font-display);font-weight:700;font-size:12px}
 .lvl .name{fill:var(--ink);font-family:var(--font-display);font-weight:600;font-size:14px}
 .lvl .en{fill:var(--ink-faint);font-family:var(--font-mono);font-size:10.5px}
 
-/* La ressource : la charnière, seul objet des deux côtés */
+/* La ressource : la charnière, seul objet des deux côtés.
+   Son badge garde un fond sombre fixe dans les deux thèmes — c'est lui
+   qui porte le chiffre blanc, il ne peut pas suivre l'encre. */
 .lvl--hinge rect{fill:url(#hinge);fill-opacity:1;stroke:var(--ink);stroke-width:2}
 .lvl--hinge .name{fill:#fff;font-size:16px;letter-spacing:.04em}
-.lvl--hinge .en{fill:oklch(100% 0 0 / .72)}
-.lvl--hinge .badge{fill:var(--ink)}
+.lvl--hinge .en{fill:oklch(100% 0 0 / .74)}
+.lvl--hinge .badge{fill:oklch(30% .045 258)}
 
 /* Sélection : la portée retenue et tout ce qu'elle contient restent nets */
 .scheme.is-active .lvl{opacity:.25}
 .scheme.is-active .lvl.in-scope{opacity:1}
-.lvl.is-sel rect{fill-opacity:.15;stroke-width:3}
+.lvl.is-sel rect{fill-opacity:var(--rect-fill-sel);stroke-width:3}
 .lvl--hinge.is-sel rect{fill-opacity:1;stroke-width:3}
 .lvl:focus{outline:none}
 .lvl:focus-visible rect{stroke-width:3;stroke-dasharray:6 4}
@@ -311,30 +365,31 @@ h1 .desc{
 /* Écho sur la fiche correspondante, plus bas dans la page */
 .tier.is-linked .card{
   border-color:var(--tint);
-  box-shadow:0 1px 2px oklch(22% .03 260 / .05),0 10px 30px oklch(38% .08 262 / .18);
+  box-shadow:var(--shadow),0 0 0 1px var(--tint);
 }
 
 
-/* ---------- 9. Mode révision ---------- */
+/* ---------- 10. Mode révision ---------- */
 .modes{
   display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:18px;
   font-family:var(--font-mono);font-size:11.5px;
 }
-.mode-btn,.mode-reset{
+.mode-btn,.mode-reset,.theme-btn{
   font-family:inherit;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
   border:1px solid var(--line);background:var(--card);color:var(--ink-soft);
   border-radius:20px;padding:7px 15px;cursor:pointer;
   transition:background .18s ease,color .18s ease,border-color .18s ease;
 }
-.mode-btn:hover,.mode-reset:hover{border-color:var(--govb-ink);color:var(--govb-ink)}
+.mode-btn:hover,.mode-reset:hover,.theme-btn:hover{border-color:var(--govb-ink);color:var(--govb-ink)}
 .mode-btn[aria-pressed="true"]{
-  background:var(--gov-ink);border-color:var(--gov-ink);color:#fff;font-weight:600;
+  background:var(--gov-chip);border-color:var(--gov-chip);color:#fff;font-weight:600;
 }
-.mode-btn:focus-visible,.mode-reset:focus-visible{
+.mode-btn:focus-visible,.mode-reset:focus-visible,.theme-btn:focus-visible{
   outline:2px solid var(--govb-ink);outline-offset:2px;
 }
 .mode-state{color:var(--ink-faint);letter-spacing:.06em}
 .mode-state b{color:var(--gov-ink);font-weight:600}
+.theme-btn{margin-left:auto}
 
 /* Une réponse masquée : floutée, toujours en place — aucun décalage de mise en page */
 .masked{
@@ -353,12 +408,12 @@ h1 .desc{
 .mode-quiz .map-row .k{color:var(--gov-ink)}
 
 
-/* ---------- 10. Note de fin & pied de page ---------- */
+/* ---------- 11. Note de fin & pied de page ---------- */
 .note{
   margin-top:34px;padding:16px 20px;border-radius:12px;
   background:linear-gradient(120deg,
-    oklch(var(--l-solid) var(--ch-gov) var(--h-gov) / .07),
-    oklch(var(--l-solid) var(--ch-warm) var(--h-warm) / .07));
+    oklch(var(--l-solid) var(--ch-gov) var(--h-gov) / .09),
+    oklch(var(--l-solid) var(--ch-warm) var(--h-warm) / .09));
   border:1px solid var(--line);font-size:13.5px;color:var(--ink-soft);
   display:flex;gap:12px;align-items:flex-start;text-wrap:pretty;
 }
@@ -372,13 +427,13 @@ h1 .desc{
 }
 
 
-/* ---------- 11. Mouvement ---------- */
+/* ---------- 12. Mouvement ---------- */
 /*
    Trois gestes, et rien d'autre. Chacun dit quelque chose de vrai :
-     a) la colonne se TRACE pendant qu'on descend       → la descente
-     b) les fiches se déplient DEPUIS la colonne         → l'accroche au fil
+     a) la colonne se TRACE pendant qu'on descend        → la descente
+     b) les fiches se déplient DEPUIS la colonne          → l'accroche au fil
      c) le schéma s'emboîte de l'extérieur vers le centre → la containment
-   Tout est sous @media (prefers-reduced-motion), et (a)+(b) sont derrière
+   Tout est sous @media (prefers-reduced-motion), et (a) est derrière
    @supports : sans le support, la page est simplement statique et complète.
 */
 @media (prefers-reduced-motion:no-preference){
@@ -429,7 +484,7 @@ h1 .desc{
 }
 
 
-/* ---------- 12. Responsive ---------- */
+/* ---------- 13. Responsive ---------- */
 @media (max-width:640px){
   .families{grid-template-columns:repeat(2,1fr)}
   .scheme-readout{grid-template-columns:1fr;gap:2px}
@@ -438,11 +493,21 @@ h1 .desc{
   .spine::before{left:15px}
   .node{left:-44px;width:36px;height:36px;font-size:14px}
   .map-row{grid-template-columns:1fr;gap:4px}
+  .theme-btn{margin-left:0}
 }
 
 
-/* ---------- 13. Impression ---------- */
+/* ---------- 14. Impression ---------- */
 @media print{
+  /* On imprime toujours sur du papier blanc, quel que soit le thème écran.
+     La liste de sélecteurs égale la spécificité de [data-theme] pour gagner. */
+  :root,:root[data-theme="dark"],:root[data-theme="light"]{
+    --l-chip:42%; --l-solid:52%; --l-ink:40%;
+    --paper:oklch(100% 0 0); --paper-2:oklch(93.5% .012 255); --card:oklch(100% 0 0);
+    --ink:oklch(22% .03 260); --ink-soft:oklch(44% .03 260); --ink-faint:oklch(58% .025 260);
+    --line:oklch(87% .015 255); --grid:transparent; --shadow:none;
+    --rect-fill:.05; --rect-fill-sel:.15;
+  }
   body{background:#fff}
   .wrap{padding:0}
   /* Sur papier, la carte est toujours complète : on n'imprime pas des trous. */

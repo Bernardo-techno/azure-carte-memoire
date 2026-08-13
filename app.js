@@ -7,6 +7,7 @@
      1. Apparition au défilement
      2. Schéma d'emboîtement : sélection d'une portée
      3. Mode révision : masquer les réponses, se tester
+     4. Thème : papier clair ou blueprint sombre
    ============================================================ */
 
 (function () {
@@ -284,5 +285,53 @@
     });
 
     bar.hidden = false; // le JS tourne : la barre a un sens
+  })();
+
+
+  /* ---------- 4. Thème ---------- */
+  (function theme() {
+    var btn = document.getElementById('theme-toggle');
+    var bar = document.getElementById('modes');
+    if (!btn) return;
+
+    var KEY = 'azure-carte-theme';
+    var system = window.matchMedia('(prefers-color-scheme: dark)');
+
+    function store(value) {
+      try {
+        if (value) localStorage.setItem(KEY, value);
+        else localStorage.removeItem(KEY);
+      } catch (e) { /* stockage refusé : le choix vaut pour la session */ }
+    }
+
+    // Sans choix explicite, c'est la préférence du système qui décide.
+    function isDark() {
+      var chosen = document.documentElement.dataset.theme;
+      return chosen ? chosen === 'dark' : system.matches;
+    }
+
+    function label() {
+      var dark = isDark();
+      btn.setAttribute('aria-pressed', String(dark));
+      // Le bouton annonce l'état d'arrivée, pas celui où l'on est.
+      btn.textContent = dark ? 'Papier' : 'Blueprint';
+      btn.setAttribute('aria-label',
+        dark ? 'Passer au thème papier clair' : 'Passer au thème blueprint sombre');
+    }
+
+    btn.addEventListener('click', function () {
+      var next = isDark() ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      store(next);
+      label();
+    });
+
+    // Tant qu'aucun choix n'est posé, on suit le système en direct.
+    system.addEventListener('change', function () {
+      if (!document.documentElement.dataset.theme) label();
+    });
+
+    label();
+    if (bar) bar.hidden = false;
   })();
 })();

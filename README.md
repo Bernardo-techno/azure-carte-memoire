@@ -30,7 +30,9 @@ Plus les familles de ressources et un tableau de résilience (zonal, régional, 
 
 **Le mode révision.** Un bouton masque les 17 réponses et ne laisse que les titres. Tu récites, tu cliques, tu vérifies. Un compteur suit ta progression.
 
-**L'impression.** `Ctrl/Cmd + P` sort la carte complète, sans ombres, sans masquage et sans animation.
+**Les deux thèmes.** Papier clair, ou **blueprint sombre** — traits clairs sur bleu de Prusse, la grille du papier passant du creux au relief, comme un cyanotype. La carte suit la préférence de ton système ; le bouton impose un choix, mémorisé d'une visite à l'autre.
+
+**L'impression.** `Ctrl/Cmd + P` sort la carte complète, sur papier blanc quel que soit le thème écran, sans ombres, sans masquage et sans animation.
 
 ## Structure
 
@@ -42,7 +44,9 @@ Plus les familles de ressources et un tableau de résilience (zonal, régional, 
 
 ## Notes techniques
 
-**La couleur est un système, pas une palette.** Clarté et chroma sont tenus, seule la teinte tourne — c'est elle qui porte « ça se réchauffe en descendant vers le physique ». Le plus grand saut de teinte (235° → 70°) tombe exactement sur la rupture logique/physique. Chaque niveau ne déclare que `--h` et `--ch` ; l'aplat, l'encre et le fond translucide en découlent. Couleurs en `oklch()`, avec deux rôles de clarté pour garantir le contraste AA dans les deux usages.
+**La couleur est un système, pas une palette.** Le chroma est tenu, seule la teinte tourne — c'est elle qui porte « ça se réchauffe en descendant vers le physique ». Le plus grand saut de teinte (235° → 70°) tombe exactement sur la rupture logique/physique. Chaque niveau ne déclare que `--h` et `--ch` ; les quatre rôles (pastille, aplat, encre, fond translucide) en découlent, chacun avec sa clarté propre pour garantir le contraste AA dans son usage.
+
+**Le thème sombre est la preuve du système.** Il ne redéfinit que les quatre clartés et les neutres : **les huit teintes sont identiques dans les deux thèmes**. Trois états gérés — préférence système par défaut, `[data-theme]` pour un choix explicite qui gagne dans les deux sens.
 
 **Amélioration progressive.** Sans JavaScript, la page reste entièrement lisible : rien n'est masqué et le schéma se lit en entier. Le traçage de la colonne au défilement est en CSS *scroll-driven*, derrière un `@supports` ; là où il n'est pas supporté, la page est simplement statique. `prefers-reduced-motion` est respecté partout.
 
