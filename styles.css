@@ -1,0 +1,460 @@
+/* ============================================================
+   Azure — Carte mémoire de la hiérarchie
+   Feuille de styles
+   ------------------------------------------------------------
+   Sommaire
+     1. Tokens (système de couleur OKLCH, typographie)
+     2. Base
+     3. En-tête & légende
+     4. Titres de blocs
+     5. Colonne vertébrale & niveaux
+     6. Familles de ressources
+     7. Tableau de résilience
+     8. Schéma d'emboîtement (interactif)
+     9. Mode révision
+    10. Note de fin & pied de page
+    11. Mouvement
+    12. Responsive
+    13. Impression
+   ============================================================ */
+
+
+/* ---------- 1. Tokens ---------- */
+/*
+   L'échelle de couleur n'est pas une liste de valeurs choisies à l'œil :
+   c'est une rotation de teinte à clarté et chroma tenus. Seule la TEINTE
+   change d'un niveau à l'autre — c'est elle, et elle seule, qui porte le
+   message « ça se réchauffe en descendant vers le physique ».
+
+   Deux rôles de clarté seulement :
+     --l-solid  fonds pleins, pastilles, traits  (texte blanc dessus)
+     --l-ink    texte coloré sur fond clair      (contraste AA garanti)
+
+   L'écart de teinte entre le niveau 4 (235°, bleu) et le niveau 6 (70°,
+   ocre) est volontairement le plus grand de la carte : c'est la rupture
+   entre le logique et le physique. Les familles (195°) tombent pile dans
+   cet intervalle — leur rôle de pivot est inscrit dans la couleur même.
+*/
+:root{
+  --l-solid:52%;   /* aplats  : blanc lisible dessus */
+  --l-ink:40%;     /* texte   : ≈ 6.5:1 sur papier clair */
+
+  /* Teintes, du plus froid au plus chaud */
+  --h-root:275; --ch-root:.12;   /* 1 · racine du tenant */
+  --h-gov:265;  --ch-gov:.15;    /* 2 · groupes d'administration */
+  --h-govb:252; --ch-govb:.16;   /* 3 · abonnements */
+  --h-res:235;  --ch-res:.14;    /* 4 · groupes de ressources & ressources */
+  --h-fam:195;  --ch-fam:.10;    /* — · familles, le pivot tiède */
+  --h-geo:70;   --ch-geo:.11;    /* 6 · régions */
+  --h-warm:48;  --ch-warm:.14;   /* 7 · zones de disponibilité */
+  --h-deep:32;  --ch-deep:.14;   /* 8 · centres de données */
+
+  --root:oklch(var(--l-solid) var(--ch-root) var(--h-root));
+  --gov:oklch(var(--l-solid) var(--ch-gov) var(--h-gov));
+  --gov-b:oklch(var(--l-solid) var(--ch-govb) var(--h-govb));
+  --res:oklch(var(--l-solid) var(--ch-res) var(--h-res));
+  --fam:oklch(var(--l-solid) var(--ch-fam) var(--h-fam));
+  --geo:oklch(var(--l-solid) var(--ch-geo) var(--h-geo));
+  --warm:oklch(var(--l-solid) var(--ch-warm) var(--h-warm));
+  --deep:oklch(var(--l-solid) var(--ch-deep) var(--h-deep));
+
+  /* Variantes texte des teintes utilisées comme encre */
+  --gov-ink:oklch(var(--l-ink) var(--ch-gov) var(--h-gov));
+  --govb-ink:oklch(var(--l-ink) var(--ch-govb) var(--h-govb));
+  --geo-ink:oklch(var(--l-ink) var(--ch-geo) var(--h-geo));
+  --warm-ink:oklch(var(--l-ink) var(--ch-warm) var(--h-warm));
+
+  /* Papier « blueprint » — neutres légèrement bleutés, dérivés d'une teinte unique */
+  --paper:oklch(96.5% .008 255);
+  --paper-2:oklch(93.5% .012 255);
+  --card:oklch(100% 0 0);
+  --ink:oklch(22% .03 260);
+  --ink-soft:oklch(44% .03 260);
+  --ink-faint:oklch(58% .025 260);
+  --line:oklch(87% .015 255);
+
+  /* Typographie */
+  --font-display:"Space Grotesk",sans-serif;
+  --font-text:"Inter",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",monospace;
+
+  --radius:14px;
+  --shadow:0 1px 2px oklch(22% .03 260 / .05), 0 8px 26px oklch(38% .08 262 / .10);
+}
+
+/*
+   Un porteur de teinte (fiche ou rectangle du schéma) ne déclare que deux
+   choses : sa teinte et son chroma. Les trois rôles en découlent.
+*/
+.tier,.lvl{
+  --tint:oklch(var(--l-solid) var(--ch) var(--h));
+  --tint-ink:oklch(var(--l-ink) var(--ch) var(--h));
+  --tint-bg:oklch(var(--l-solid) var(--ch) var(--h) / .1);
+}
+
+
+/* ---------- 2. Base ---------- */
+*{box-sizing:border-box}
+
+html{scroll-behavior:smooth}
+
+body{
+  margin:0;
+  background:
+    linear-gradient(var(--paper),var(--paper)),
+    repeating-linear-gradient(0deg, transparent 0 39px, oklch(55% .06 258 / .06) 39px 40px),
+    repeating-linear-gradient(90deg, transparent 0 39px, oklch(55% .06 258 / .06) 39px 40px);
+  color:var(--ink);
+  font-family:var(--font-text);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+
+.wrap{max-width:940px;margin:0 auto;padding:48px 28px 80px}
+
+
+/* ---------- 3. En-tête & légende ---------- */
+header{margin-bottom:44px}
+
+.eyebrow{
+  font-family:var(--font-mono);
+  font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--govb-ink);font-weight:600;
+  display:flex;align-items:center;gap:12px;margin-bottom:16px;
+}
+.eyebrow::after{content:"";height:1px;flex:1;background:var(--line)}
+
+h1{
+  font-family:var(--font-display);
+  font-weight:700;font-size:clamp(30px,5.5vw,50px);
+  line-height:1.02;letter-spacing:-.02em;margin:0 0 14px;
+  text-wrap:balance;
+}
+h1 .desc{
+  display:block;font-weight:500;font-size:clamp(15px,2.4vw,19px);
+  color:var(--ink-soft);letter-spacing:0;margin-top:12px;max-width:60ch;
+  text-wrap:pretty;
+}
+
+.legend{
+  display:flex;flex-wrap:wrap;gap:8px 6px;margin-top:22px;
+  font-family:var(--font-mono);font-size:11px;
+}
+.legend .grad{
+  display:flex;align-items:center;height:22px;border-radius:20px;overflow:hidden;
+  border:1px solid var(--line);
+}
+.legend .grad span{
+  padding:0 12px;display:flex;align-items:center;
+  color:#fff;font-weight:500;white-space:nowrap;
+}
+
+
+/* ---------- 4. Titres de blocs ---------- */
+.block-title{
+  font-family:var(--font-mono);font-size:12px;font-weight:600;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);
+  margin:38px 0 20px;display:flex;align-items:center;gap:10px;
+}
+.block-title b{color:var(--ink);font-weight:600}
+
+
+/* ---------- 5. Colonne vertébrale & niveaux ---------- */
+.spine{position:relative;padding-left:60px}
+.spine::before{
+  content:"";position:absolute;left:23px;top:12px;bottom:12px;width:2px;
+  background:linear-gradient(
+    var(--root),
+    var(--gov) 16%, var(--gov-b) 32%, var(--res) 46%,
+    var(--fam) 56%, var(--geo) 72%, var(--warm) 86%, var(--deep));
+  border-radius:2px;
+}
+
+.tier{position:relative;margin-bottom:16px}
+
+.node{
+  position:absolute;left:-60px;top:18px;width:48px;height:48px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-weight:700;font-size:17px;color:#fff;
+  box-shadow:0 4px 14px oklch(38% .08 262 / .25);z-index:2;
+  background:var(--tint);border:3px solid var(--paper);
+}
+
+.card{
+  background:var(--card);border:1px solid var(--line);border-left:4px solid var(--tint);
+  border-radius:var(--radius);padding:18px 22px;box-shadow:var(--shadow);
+}
+.card .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-bottom:6px}
+.card h3{
+  font-family:var(--font-display);font-weight:600;font-size:20px;
+  margin:0;letter-spacing:-.01em;color:var(--ink);
+}
+.card .en{
+  font-family:var(--font-mono);font-size:12.5px;color:var(--tint-ink);
+  font-weight:500;padding:2px 9px;border-radius:6px;background:var(--tint-bg);
+}
+.card .role{color:var(--ink-soft);font-size:14.5px;margin:0;text-wrap:pretty}
+.card .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+
+.tag{
+  font-family:var(--font-mono);font-size:11.5px;color:var(--ink-soft);
+  background:var(--paper-2);border:1px solid var(--line);border-radius:20px;padding:3px 11px;
+}
+
+
+/* ---------- 6. Familles de ressources ---------- */
+.families{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:10px;
+  margin:6px 0 4px;
+}
+.fam{
+  background:var(--card);border:1px solid var(--line);border-top:3px solid var(--fam);
+  border-radius:12px;padding:14px 12px;box-shadow:var(--shadow);
+}
+.fam h4{
+  font-family:var(--font-display);font-size:15px;margin:0 0 4px;color:var(--ink);
+}
+.fam p{
+  font-family:var(--font-mono);font-size:11.5px;color:var(--ink-faint);
+  margin:0;line-height:1.45;
+}
+
+
+/* ---------- 7. Tableau de résilience ---------- */
+.map{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 4px;box-shadow:var(--shadow);overflow:hidden;
+}
+.map-row{
+  display:grid;grid-template-columns:130px 1fr;gap:14px;align-items:center;
+  padding:11px 18px;border-bottom:1px solid var(--paper-2);
+}
+.map-row:last-child{border-bottom:none}
+.map-row .k{
+  font-family:var(--font-display);font-weight:600;font-size:14.5px;color:var(--ink);
+  display:flex;align-items:center;gap:9px;
+}
+.map-row .k::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--fam)}
+.map-row .v{font-size:14px;color:var(--ink-soft)}
+.map-row .v code{
+  font-family:var(--font-mono);font-size:12.5px;background:var(--paper-2);
+  padding:1px 7px;border-radius:5px;color:var(--geo-ink);font-weight:500;
+}
+
+
+/* ---------- 8. Schéma d'emboîtement (interactif) ---------- */
+.scheme{
+  margin:0 0 6px;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow:hidden;
+}
+
+/* Bandeau : les deux natures de portée qui se font face */
+.scheme-heads{
+  display:grid;grid-template-columns:1fr 1fr;
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  border-bottom:1px solid var(--paper-2);
+}
+.scheme-heads span{padding:11px 20px;color:var(--ink-faint)}
+.scheme-heads span:first-child{color:var(--gov-ink);border-right:1px solid var(--paper-2)}
+.scheme-heads span:last-child{color:var(--warm-ink);text-align:right}
+.scheme-heads b{font-weight:600}
+
+.scheme-stage{overflow-x:auto;padding:18px 16px 8px}
+.scheme-stage svg{display:block;width:100%;min-width:600px;height:auto}
+
+/* Un niveau = un rectangle de portée cliquable */
+.lvl{cursor:pointer;transition:opacity .22s ease}
+.lvl rect{
+  fill:var(--tint);fill-opacity:.05;stroke:var(--tint);stroke-width:1.5;
+  transition:fill-opacity .22s ease,stroke-width .22s ease;
+}
+.lvl .badge{fill:var(--tint)}
+.lvl .num{fill:#fff;font-family:var(--font-display);font-weight:700;font-size:12px}
+.lvl .name{fill:var(--ink);font-family:var(--font-display);font-weight:600;font-size:14px}
+.lvl .en{fill:var(--ink-faint);font-family:var(--font-mono);font-size:10.5px}
+
+/* La ressource : la charnière, seul objet des deux côtés */
+.lvl--hinge rect{fill:url(#hinge);fill-opacity:1;stroke:var(--ink);stroke-width:2}
+.lvl--hinge .name{fill:#fff;font-size:16px;letter-spacing:.04em}
+.lvl--hinge .en{fill:oklch(100% 0 0 / .72)}
+.lvl--hinge .badge{fill:var(--ink)}
+
+/* Sélection : la portée retenue et tout ce qu'elle contient restent nets */
+.scheme.is-active .lvl{opacity:.25}
+.scheme.is-active .lvl.in-scope{opacity:1}
+.lvl.is-sel rect{fill-opacity:.15;stroke-width:3}
+.lvl--hinge.is-sel rect{fill-opacity:1;stroke-width:3}
+.lvl:focus{outline:none}
+.lvl:focus-visible rect{stroke-width:3;stroke-dasharray:6 4}
+
+/* Lecture de la portée sélectionnée */
+.scheme-readout{
+  border-top:1px solid var(--paper-2);padding:14px 20px 16px;
+  display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:baseline;
+  min-height:92px;
+}
+.scheme-readout .ro-title{
+  grid-column:1/-1;font-family:var(--font-display);font-weight:600;font-size:16px;color:var(--ink);
+}
+.scheme-readout .ro-title em{
+  font-style:normal;font-family:var(--font-mono);font-size:11.5px;color:var(--ink-faint);
+  margin-left:9px;letter-spacing:.04em;
+}
+.scheme-readout .ro-k{
+  font-family:var(--font-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-faint);white-space:nowrap;
+}
+.scheme-readout .ro-v{font-size:13.5px;color:var(--ink-soft);text-wrap:pretty}
+.scheme-readout .ro-hint{grid-column:1/-1;font-size:13.5px;color:var(--ink-faint)}
+
+/* Écho sur la fiche correspondante, plus bas dans la page */
+.tier.is-linked .card{
+  border-color:var(--tint);
+  box-shadow:0 1px 2px oklch(22% .03 260 / .05),0 10px 30px oklch(38% .08 262 / .18);
+}
+
+
+/* ---------- 9. Mode révision ---------- */
+.modes{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:18px;
+  font-family:var(--font-mono);font-size:11.5px;
+}
+.mode-btn,.mode-reset{
+  font-family:inherit;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+  border:1px solid var(--line);background:var(--card);color:var(--ink-soft);
+  border-radius:20px;padding:7px 15px;cursor:pointer;
+  transition:background .18s ease,color .18s ease,border-color .18s ease;
+}
+.mode-btn:hover,.mode-reset:hover{border-color:var(--govb-ink);color:var(--govb-ink)}
+.mode-btn[aria-pressed="true"]{
+  background:var(--gov-ink);border-color:var(--gov-ink);color:#fff;font-weight:600;
+}
+.mode-btn:focus-visible,.mode-reset:focus-visible{
+  outline:2px solid var(--govb-ink);outline-offset:2px;
+}
+.mode-state{color:var(--ink-faint);letter-spacing:.06em}
+.mode-state b{color:var(--gov-ink);font-weight:600}
+
+/* Une réponse masquée : floutée, toujours en place — aucun décalage de mise en page */
+.masked{
+  cursor:pointer;border-radius:8px;
+  filter:blur(6px) saturate(.4);opacity:.6;
+  user-select:none;
+  transition:filter .28s ease,opacity .28s ease;
+}
+.masked:hover{opacity:.85}
+.masked:focus-visible{outline:2px solid var(--govb-ink);outline-offset:4px;filter:blur(3px)}
+.revealed{filter:none;opacity:1;cursor:default}
+
+/* Le repère : les titres restent nets, ce sont eux les questions */
+.mode-quiz .card h3,
+.mode-quiz .fam h4,
+.mode-quiz .map-row .k{color:var(--gov-ink)}
+
+
+/* ---------- 10. Note de fin & pied de page ---------- */
+.note{
+  margin-top:34px;padding:16px 20px;border-radius:12px;
+  background:linear-gradient(120deg,
+    oklch(var(--l-solid) var(--ch-gov) var(--h-gov) / .07),
+    oklch(var(--l-solid) var(--ch-warm) var(--h-warm) / .07));
+  border:1px solid var(--line);font-size:13.5px;color:var(--ink-soft);
+  display:flex;gap:12px;align-items:flex-start;text-wrap:pretty;
+}
+.note b{color:var(--ink);font-weight:600}
+.note .m{font-family:var(--font-mono);color:var(--warm-ink);font-size:14px;flex-shrink:0}
+
+.foot{
+  margin-top:26px;font-family:var(--font-mono);font-size:11px;
+  color:var(--ink-faint);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  border-top:1px solid var(--line);padding-top:14px;
+}
+
+
+/* ---------- 11. Mouvement ---------- */
+/*
+   Trois gestes, et rien d'autre. Chacun dit quelque chose de vrai :
+     a) la colonne se TRACE pendant qu'on descend       → la descente
+     b) les fiches se déplient DEPUIS la colonne         → l'accroche au fil
+     c) le schéma s'emboîte de l'extérieur vers le centre → la containment
+   Tout est sous @media (prefers-reduced-motion), et (a)+(b) sont derrière
+   @supports : sans le support, la page est simplement statique et complète.
+*/
+@media (prefers-reduced-motion:no-preference){
+
+  /* --- b) Les fiches se déplient depuis la colonne, pas « vers le haut » --- */
+  .js-reveal .reveal{opacity:0}
+  .js-reveal .tier.reveal{transform:translateX(-14px)}
+  .js-reveal .fam.reveal,
+  .js-reveal .map.reveal,
+  .js-reveal .note.reveal,
+  .js-reveal .scheme.reveal{transform:translateY(10px)}
+
+  .reveal.is-visible{
+    animation:unfold .52s cubic-bezier(.22,.7,.28,1) forwards;
+    animation-delay:var(--reveal-delay,0s);
+  }
+  @keyframes unfold{to{opacity:1;transform:none}}
+
+  /* --- c) Le schéma s'emboîte : la racine d'abord, la ressource en dernier --- */
+  .scheme.is-drawing .lvl{
+    transform-box:fill-box;transform-origin:center;
+    animation:nest .5s cubic-bezier(.22,.7,.28,1) both;
+    animation-delay:calc(var(--i,0) * 80ms);
+  }
+  @keyframes nest{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:none}}
+
+  /* --- a) Scroll-driven : la colonne se trace, les pastilles s'allument --- */
+  @supports (animation-timeline:view()){
+    .spine::before{
+      transform-origin:top;
+      animation:draw linear both;
+      animation-timeline:view();
+      animation-range:entry 12% cover 48%;
+    }
+    @keyframes draw{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+
+    .node{
+      animation:light linear both;
+      animation-timeline:view();
+      animation-range:entry 8% entry 88%;
+    }
+    @keyframes light{
+      from{transform:scale(.55);opacity:0}
+      60%{opacity:1}
+      to{transform:none;opacity:1}
+    }
+  }
+}
+
+
+/* ---------- 12. Responsive ---------- */
+@media (max-width:640px){
+  .families{grid-template-columns:repeat(2,1fr)}
+  .scheme-readout{grid-template-columns:1fr;gap:2px}
+  .scheme-heads span{padding:9px 14px;font-size:10px}
+  .spine{padding-left:44px}
+  .spine::before{left:15px}
+  .node{left:-44px;width:36px;height:36px;font-size:14px}
+  .map-row{grid-template-columns:1fr;gap:4px}
+}
+
+
+/* ---------- 13. Impression ---------- */
+@media print{
+  body{background:#fff}
+  .wrap{padding:0}
+  /* Sur papier, la carte est toujours complète : on n'imprime pas des trous. */
+  .masked{filter:none;opacity:1}
+  .modes{display:none}
+  .card,.fam,.map,.note,.scheme{box-shadow:none;break-inside:avoid}
+  .tier{break-inside:avoid}
+  /* Aucun mouvement, aucune sélection : tout est présent et net. */
+  .reveal,.js-reveal .reveal,.node,.spine::before,.scheme.is-drawing .lvl{
+    opacity:1;transform:none;animation:none;
+  }
+  .scheme.is-active .lvl,.lvl{opacity:1}
+  .scheme-stage{overflow:visible}
+  .scheme-readout{display:none}
+}

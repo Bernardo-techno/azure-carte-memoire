@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Azure — Carte mémoire de la hiérarchie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Azure · Aide-mémoire</div>
+    <h1>La hiérarchie Azure, de bout en bout
+      <span class="desc">Une seule descente : de la gouvernance logique tout en haut jusqu'au matériel physique tout en bas. La couleur se réchauffe à mesure qu'on se rapproche du béton et des serveurs.</span>
+    </h1>
+    <div class="legend">
+      <div class="grad">
+        <span style="background:var(--gov)">Logique</span>
+        <span style="background:var(--res)">Ressources</span>
+        <span style="background:var(--fam)">Familles</span>
+        <span style="background:var(--geo)">Géographie</span>
+        <span style="background:var(--warm)">Physique</span>
+      </div>
+    </div>
+
+    <!-- Injectée seulement si le JS tourne : sans lui, rien à masquer. -->
+    <div class="modes" id="modes" hidden>
+      <button type="button" class="mode-btn" id="quiz-toggle" aria-pressed="false">Mode révision</button>
+      <span class="mode-state" id="quiz-state" hidden></span>
+      <button type="button" class="mode-reset" id="quiz-reset" hidden>Tout remasquer</button>
+    </div>
+  </header>
+
+  <!-- ===== SCHÉMA D'EMBOÎTEMENT ===== -->
+  <div class="block-title">◆ <b>Vue d'ensemble</b> — deux emboîtements, une seule ressource</div>
+
+  <div class="scheme reveal" id="scheme">
+    <div class="scheme-heads">
+      <span><b>Logique</b> · j'organise et je facture</span>
+      <span>ça tourne pour de vrai · <b>Physique</b></span>
+    </div>
+
+    <div class="scheme-stage">
+      <svg viewBox="0 0 900 420" role="group"
+           aria-label="Schéma des portées Azure : cinq niveaux logiques emboîtés à gauche, trois niveaux physiques emboîtés à droite, réunis par la ressource au centre">
+        <defs>
+          <linearGradient id="hinge" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" style="stop-color:var(--res)"/>
+            <stop offset="100%" style="stop-color:var(--warm)"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Colonne logique : chaque rectangle contient le suivant -->
+        <g class="lvl" data-level="1" style="--h:275;--ch:.12;--i:0" tabindex="0" role="button" aria-label="Niveau 1, groupe d'administration racine">
+          <rect x="20" y="24" width="400" height="372" rx="14"/>
+          <circle class="badge" cx="44" cy="46" r="11"/>
+          <text class="num" x="44" y="50" text-anchor="middle">1</text>
+          <text class="name" x="64" y="44">Racine du tenant</text>
+          <text class="en" x="64" y="58">Tenant Root Group</text>
+        </g>
+
+        <g class="lvl" data-level="2" style="--h:265;--ch:.15;--i:1" tabindex="0" role="button" aria-label="Niveau 2, groupes d'administration">
+          <rect x="52" y="60" width="368" height="300" rx="13"/>
+          <circle class="badge" cx="76" cy="82" r="11"/>
+          <text class="num" x="76" y="86" text-anchor="middle">2</text>
+          <text class="name" x="96" y="80">Groupes d'administration</text>
+          <text class="en" x="96" y="94">Management Groups</text>
+        </g>
+
+        <g class="lvl" data-level="3" style="--h:252;--ch:.16;--i:2" tabindex="0" role="button" aria-label="Niveau 3, abonnements">
+          <rect x="84" y="96" width="336" height="228" rx="12"/>
+          <circle class="badge" cx="108" cy="118" r="11"/>
+          <text class="num" x="108" y="122" text-anchor="middle">3</text>
+          <text class="name" x="128" y="116">Abonnements</text>
+          <text class="en" x="128" y="130">Subscriptions</text>
+        </g>
+
+        <g class="lvl" data-level="4" style="--h:235;--ch:.14;--i:3" tabindex="0" role="button" aria-label="Niveau 4, groupes de ressources">
+          <rect x="116" y="132" width="304" height="156" rx="11"/>
+          <circle class="badge" cx="140" cy="154" r="11"/>
+          <text class="num" x="140" y="158" text-anchor="middle">4</text>
+          <text class="name" x="160" y="152">Groupes de ressources</text>
+          <text class="en" x="160" y="166">Resource Groups</text>
+        </g>
+
+        <!-- Colonne physique : miroir de la colonne logique -->
+        <g class="lvl" data-level="6" style="--h:70;--ch:.11;--i:0" tabindex="0" role="button" aria-label="Niveau 6, régions Azure">
+          <rect x="480" y="24" width="400" height="372" rx="14"/>
+          <circle class="badge" cx="856" cy="46" r="11"/>
+          <text class="num" x="856" y="50" text-anchor="middle">6</text>
+          <text class="name" x="836" y="44" text-anchor="end">Régions Azure</text>
+          <text class="en" x="836" y="58" text-anchor="end">Regions</text>
+        </g>
+
+        <g class="lvl" data-level="7" style="--h:48;--ch:.14;--i:1" tabindex="0" role="button" aria-label="Niveau 7, zones de disponibilité">
+          <rect x="480" y="60" width="368" height="300" rx="13"/>
+          <circle class="badge" cx="824" cy="82" r="11"/>
+          <text class="num" x="824" y="86" text-anchor="middle">7</text>
+          <text class="name" x="804" y="80" text-anchor="end">Zones de disponibilité</text>
+          <text class="en" x="804" y="94" text-anchor="end">Availability Zones</text>
+        </g>
+
+        <g class="lvl" data-level="8" style="--h:32;--ch:.14;--i:2" tabindex="0" role="button" aria-label="Niveau 8, centres de données">
+          <rect x="480" y="96" width="336" height="228" rx="12"/>
+          <circle class="badge" cx="792" cy="118" r="11"/>
+          <text class="num" x="792" y="122" text-anchor="middle">8</text>
+          <text class="name" x="772" y="116" text-anchor="end">Centres de données</text>
+          <text class="en" x="772" y="130" text-anchor="end">Datacenters</text>
+        </g>
+
+        <!-- La charnière : dessinée une seule fois, à cheval sur les deux -->
+        <g class="lvl lvl--hinge" data-level="5" style="--h:235;--ch:.14;--i:4" tabindex="0" role="button" aria-label="Niveau 5, la ressource, à cheval sur le logique et le physique">
+          <rect x="368" y="178" width="164" height="64" rx="14"/>
+          <circle class="badge" cx="450" cy="178" r="13"/>
+          <text class="num" x="450" y="182" text-anchor="middle">5</text>
+          <text class="name" x="450" y="212" text-anchor="middle">Ressource</text>
+          <text class="en" x="450" y="230" text-anchor="middle">elle vit des deux côtés</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="scheme-readout" id="readout" aria-live="polite">
+      <p class="ro-hint">Survole un niveau — ou navigue au clavier avec Tab — pour voir sa portée : tout ce qu'il contient s'allume avec lui. Clique pour le garder affiché.</p>
+    </div>
+  </div>
+
+  <!-- ===== BLOC 1 : HIÉRARCHIE LOGIQUE ===== -->
+  <div class="block-title">◆ <b>Hiérarchie logique</b> — de la racine du tenant à la ressource</div>
+
+  <div class="spine">
+
+    <div class="tier reveal" data-level="1" style="--h:275;--ch:.12">
+      <div class="node">1</div>
+      <div class="card">
+        <div class="top">
+          <h3>Groupe d'administration racine</h3>
+          <span class="en">Tenant Root Group</span>
+        </div>
+        <p class="role">Le vrai point de départ, <b>créé automatiquement avec le tenant</b> Microsoft Entra ID. Il est <b>unique, ne peut être ni déplacé ni supprimé</b>, et tout le reste de la hiérarchie descend de lui : ce qu'on y applique retombe sur absolument tout.</p>
+        <div class="tags"><span class="tag">1 seul par tenant</span><span class="tag">Portée maximale</span><span class="tag">Non supprimable</span></div>
+      </div>
+    </div>
+
+    <div class="tier reveal" data-level="2" style="--h:265;--ch:.15">
+      <div class="node">2</div>
+      <div class="card">
+        <div class="top">
+          <h3>Groupes d'administration</h3>
+          <span class="en">Management Groups</span>
+        </div>
+        <p class="role">Juste en dessous de la racine. On y regroupe plusieurs abonnements pour appliquer des <b>politiques et des accès de façon hiérarchique</b>, en une seule fois.</p>
+        <div class="tags"><span class="tag">Policies héritées</span><span class="tag">RBAC à grande échelle</span><span class="tag">Gouvernance</span></div>
+      </div>
+    </div>
+
+    <div class="tier reveal" data-level="3" style="--h:252;--ch:.16">
+      <div class="node">3</div>
+      <div class="card">
+        <div class="top">
+          <h3>Abonnements</h3>
+          <span class="en">Subscriptions</span>
+        </div>
+        <p class="role">La <b>limite de facturation</b> et le point d'application des politiques. Chaque ressource vit dans un abonnement, qui porte quotas et budget.</p>
+        <div class="tags"><span class="tag">Billing boundary</span><span class="tag">Quotas</span><span class="tag">Policies</span></div>
+      </div>
+    </div>
+
+    <div class="tier reveal" data-level="4" style="--h:235;--ch:.14">
+      <div class="node">4</div>
+      <div class="card">
+        <div class="top">
+          <h3>Groupes de ressources</h3>
+          <span class="en">Resource Groups</span>
+        </div>
+        <p class="role">Des <b>conteneurs logiques</b> qui regroupent des ressources partageant un cycle de vie (déploiement, suppression, tags, contraintes communes).</p>
+        <div class="tags"><span class="tag">Cycle de vie commun</span><span class="tag">Contraintes</span><span class="tag">1 région par défaut</span></div>
+      </div>
+    </div>
+
+    <div class="tier reveal" data-level="5" style="--h:235;--ch:.14">
+      <div class="node">5</div>
+      <div class="card">
+        <div class="top">
+          <h3>Ressources</h3>
+          <span class="en">Resources</span>
+        </div>
+        <p class="role">Les <b>objets réellement déployés</b> : une VM, une base, un réseau virtuel… La brique concrète que tout le reste sert à organiser.</p>
+        <div class="tags"><span class="tag">VM · SQL · VNet · Storage</span><span class="tag">Unité de déploiement</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== FAMILLES ===== -->
+  <div class="block-title">◆ <b>Familles de ressources</b> — les grands types déployables</div>
+  <div class="families">
+    <div class="fam reveal"><h4>Compute</h4><p>VM, App Service, conteneurs</p></div>
+    <div class="fam reveal"><h4>Réseau</h4><p>VNet, LB, passerelles</p></div>
+    <div class="fam reveal"><h4>Stockage</h4><p>Storage Account, disques</p></div>
+    <div class="fam reveal"><h4>Données</h4><p>SQL, Cosmos DB</p></div>
+    <div class="fam reveal"><h4>Sécurité</h4><p>Key Vault, identités</p></div>
+  </div>
+
+  <!-- ===== BLOC 2 : HIÉRARCHIE PHYSIQUE ===== -->
+  <div class="block-title">◆ <b>Hiérarchie physique</b> — le matériel derrière le cloud</div>
+
+  <div class="spine">
+
+    <div class="tier reveal" data-level="6" style="--h:70;--ch:.11">
+      <div class="node">6</div>
+      <div class="card">
+        <div class="top">
+          <h3>Régions Azure</h3>
+          <span class="en">Regions</span>
+        </div>
+        <p class="role">Une zone géographique (ex. <b>France Central</b>) qui <b>contient plusieurs zones de disponibilité</b>. C'est l'échelle où l'on choisit « où » déployer.</p>
+        <div class="tags"><span class="tag">France Central</span><span class="tag">Contient des zones</span></div>
+      </div>
+    </div>
+
+    <div class="tier reveal" data-level="7" style="--h:48;--ch:.14">
+      <div class="node">7</div>
+      <div class="card">
+        <div class="top">
+          <h3>Zones de disponibilité</h3>
+          <span class="en">Availability Zones</span>
+        </div>
+        <p class="role">Chaque zone (1, 2, 3…) est un <b>groupe de datacenters indépendants</b>, isolés en <b>électricité, réseau et refroidissement</b>. Une panne de zone n'atteint pas les autres.</p>
+        <div class="tags"><span class="tag">Isolation physique</span><span class="tag">Base des ressources zonales</span></div>
+      </div>
+    </div>
+
+    <div class="tier reveal" data-level="8" style="--h:32;--ch:.14">
+      <div class="node">8</div>
+      <div class="card">
+        <div class="top">
+          <h3>Centres de données</h3>
+          <span class="en">Datacenters</span>
+        </div>
+        <p class="role">Le sol. Des bâtiments qui <b>hébergent les clusters physiques</b>, synchronisés à <b>faible latence</b> au sein d'une même zone.</p>
+        <div class="tags"><span class="tag">Clusters physiques</span><span class="tag">Faible latence</span><span class="tag">Le matériel réel</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== RÉSILIENCE ===== -->
+  <div class="block-title">◆ <b>Résilience</b> — où vit chaque ressource ?</div>
+  <div class="map reveal">
+    <div class="map-row"><div class="k">Compute</div><div class="v">Zonal ou <code>multi-zones</code> — on choisit sa zone de disponibilité</div></div>
+    <div class="map-row"><div class="k">Réseau</div><div class="v">Régional, <code>non zonal</code> — porté par toute la région</div></div>
+    <div class="map-row"><div class="k">Stockage</div><div class="v">Réplication <code>LRS</code> / <code>ZRS</code> / <code>GRS</code> selon la portée voulue</div></div>
+    <div class="map-row"><div class="k">Données</div><div class="v">Régional ou <code>multi-régions</code> selon le service</div></div>
+  </div>
+
+  <div class="note reveal">
+    <span class="m">↳</span>
+    <div><b>Le réflexe à retenir :</b> les <b>5 premiers niveaux sont logiques</b> — de la racine du tenant jusqu'à la ressource, c'est la façon dont j'organise, je gouverne et je facture. Les <b>3 derniers sont physiques</b> : région, zone, datacenter, c'est là où ça tourne vraiment. La résilience se joue à la charnière entre les deux : c'est la ressource (niveau 5) qui décide si elle s'appuie sur une seule zone, plusieurs zones ou plusieurs régions.</div>
+  </div>
+
+  <div class="foot">
+    <span>Carte mémoire · Azure · Ingénierie SI &amp; Cybersécurité</span>
+    <span>Astuce : Ctrl/Cmd + P pour imprimer</span>
+  </div>
+
+</div>
+
+<script src="app.js" defer></script>
+</body>
+</html>
