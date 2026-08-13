@@ -2,6 +2,8 @@
 
 Une aide-mémoire interactive sur la hiérarchie Azure, du **groupe d'administration racine** jusqu'au **centre de données**. Conçue pour la révision de la certification **AZ-900**.
 
+**→ [Consulter la carte](https://bernardo-techno.github.io/azure-carte-memoire/)**
+
 Aucune dépendance, aucune étape de build : trois fichiers, ouvre le HTML.
 
 ## Ce que la carte couvre
@@ -34,7 +36,7 @@ Plus les familles de ressources et un tableau de résilience (zonal, régional, 
 
 | Fichier | Rôle |
 | --- | --- |
-| `azure-carte-memoire.html` | Structure et contenu |
+| `index.html` | Structure et contenu |
 | `styles.css` | Styles, en 13 sections numérotées |
 | `app.js` | Comportement (schéma, mode révision, apparitions) |
 
